@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfect Circle Challenge</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-variant-numeric: tabular-nums;
+        }
+        canvas {
+            background-color: #1e1e1e;
+            border: 2px solid #333;
+            border-radius: 8px;
+            cursor: crosshair;
+            touch-action: none; /* Prevents scrolling on mobile devices while drawing */
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 24px;
+            font-size: 1.2rem;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="score-display">0.0%</div>
+    <canvas id="drawing-canvas" width="500" height="500"></canvas>
+    <button onclick="resetCanvas()">Clear</button>
+
+    <script>
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score-display');
+
+        let isDrawing = false;
+        let points = [];
+
+        // Configure drawing line style
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#00ff88';
+
+        // Mouse and Touch Event Listeners
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e.touches[0]); }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e.touches[0]); }, { passive: false });
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function getCoordinates(event) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: event.clientX - rect.left,
+                y: event.clientY - rect.top
+            };
+        }
+
+        function startDrawing(event) {
+            isDrawing = true;
+            points = [];
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            scoreDisplay.innerText = "Drawing...";
+            
+            const coord = getCoordinates(event);
+            points.push(coord);
+            
+            ctx.beginPath();
+            ctx.moveTo(coord.x, coord.y);
+        }
+
+        function draw(event) {
+            if (!isDrawing) return;
+            
+            const coord = getCoordinates(event);
+            points.push(coord);
+            
+            ctx.lineTo(coord.x, coord.y);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            evaluateShape();
+        }
+
+        function resetCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            points = [];
+            scoreDisplay.innerText = "0.0%";
+        }
+
+        function evaluateShape() {
+            if (points.length < 20) {
+                scoreDisplay.innerText = "Invalid";
+                return;
+            }
+
+            // 1. Calculate the Centroid (Center of Mass)
+            let sumX = 0, sumY = 0;
+            for (let p of points) {
+                sumX += p.x;
+                sumY += p.y;
+            }
+            const cx = sumX / points.length;
+            const cy = sumY / points.length;
+
+            // 2. Calculate distances from centroid to each point (Radii)
+            let radii = [];
+            let sumR = 0;
+            for (let p of points) {
+                const r = Math.sqrt((p.x - cx) ** 2 + (p.y - cy) ** 2);
+                radii.push(r);
+                sumR += r;
+            }
+            const meanRadius = sumR / points.length;
+
+            if (meanRadius < 30) {
+                scoreDisplay.innerText = "Too Small";
+                return;
+            }
+
+            // 3. Calculate Standard Deviation of Radii
+            let varianceSum = 0;
+            for (let r of radii) {
+                varianceSum += (r - meanRadius) ** 2;
+            }
+            const stdDev = Math.sqrt(varianceSum / points.length);
+
+            // 4. Calculate Base Score
+            // The ratio of stdDev to meanRadius determines circularity.
+            // A ratio of 0 is a perfect circle.
+            let circularityRatio = stdDev / meanRadius;
+            let score = (1 - circularityRatio) * 100;
+
+            // 5. Evaluate Closure
+            // A valid circle must connect back to its starting point.
+            const startPoint = points[0];
+            const endPoint = points[points.length - 1];
+            const gapDistance = Math.sqrt((startPoint.x - endPoint.x) ** 2 + (startPoint.y - endPoint.y) ** 2);
+
+            // Apply penalty if the gap is significant relative to the shape size
+            if (gapDistance > (meanRadius * 0.4)) {
+                score -= 30; 
+            }
+
+            // Constrain score between 0 and 100
+            score = Math.max(0, Math.min(100, score));
+            
+            scoreDisplay.innerText = score.toFixed(1) + "%";
+
+            // Change color based on performance
+            if (score > 90) scoreDisplay.style.color = "#00ff88";
+            else if (score > 70) scoreDisplay.style.color = "#ffaa00";
+            else scoreDisplay.style.color = "#ff3333";
+        }
+    </script>
+</body>
+</html>

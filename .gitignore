@@ -1,0 +1,12 @@
+# Packaged copies of the tools (the source folders are tracked instead)
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini

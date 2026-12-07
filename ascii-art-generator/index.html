@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII Art Generator — turn any image into text art</title>
+  <meta name="description" content="Drop an image and watch it morph into ASCII art. 100% in your browser — nothing is uploaded." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">▚</span>
+      <div class="brand-text">
+        <h1>ASCII Art</h1>
+        <p>Image → text art</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Controls -->
+    <aside class="panel controls">
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" accept="image/*" hidden />
+        <div class="dropzone-inner">
+          <div class="dropzone-icon">＋</div>
+          <p class="dropzone-title">Drop an image</p>
+          <p class="dropzone-sub"><button type="button" id="browseBtn" class="link">browse</button> · or paste anywhere</p>
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="width">Detail (columns) <span class="val" id="widthVal">120</span></label>
+        <input type="range" id="width" min="40" max="300" value="120" step="2" />
+      </div>
+
+      <div class="control">
+        <label for="charset">Character set</label>
+        <select id="charset">
+          <option value="standard">Standard — @%#*+=-:.</option>
+          <option value="detailed">Detailed (70 levels)</option>
+          <option value="blocks">Blocks — █▓▒░</option>
+          <option value="simple">Simple — #+-.</option>
+          <option value="binary">Binary — 1 0</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </div>
+
+      <div class="control" id="customWrap" hidden>
+        <label for="customRamp">Custom ramp (dark → light)</label>
+        <input type="text" id="customRamp" value="@#=- ." />
+      </div>
+
+      <div class="control">
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="paper">Paper — ink on white</option>
+          <option value="classic">Classic — white on black</option>
+          <option value="newsprint">Newsprint — ink on cream</option>
+          <option value="terminal">Terminal — green</option>
+          <option value="amber">Amber — retro CRT</option>
+          <option value="color">True color (sample image)</option>
+        </select>
+      </div>
+
+      <div class="control two">
+        <div>
+          <label for="brightness">Brightness <span class="val" id="brightnessVal">0</span></label>
+          <input type="range" id="brightness" min="-100" max="100" value="0" />
+        </div>
+        <div>
+          <label for="contrast">Contrast <span class="val" id="contrastVal">0</span></label>
+          <input type="range" id="contrast" min="-100" max="100" value="0" />
+        </div>
+      </div>
+
+      <div class="control toggles">
+        <label class="switch"><input type="checkbox" id="invert" /> <span>Invert</span></label>
+      </div>
+
+      <div class="actions">
+        <button id="copyBtn" class="btn" disabled>Copy text</button>
+        <button id="txtBtn" class="btn" disabled>Save .txt</button>
+        <button id="pngBtn" class="btn primary" disabled>Save .png</button>
+      </div>
+      <p class="hint" id="status">Load an image to begin.</p>
+    </aside>
+
+    <!-- Preview -->
+    <section class="panel preview" id="previewPanel">
+      <div class="preview-empty" id="previewEmpty">
+        <div class="ghost">{ ::: }</div>
+        <p>Your ASCII art appears here</p>
+      </div>
+      <pre class="ascii-out" id="asciiOut" aria-live="polite"></pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>99¢ Tools</span>
+  </footer>
+
+  <!-- hidden canvases for processing -->
+  <canvas id="sampler" hidden></canvas>
+  <script src="script.js"></script>
+</body>
+</html>
